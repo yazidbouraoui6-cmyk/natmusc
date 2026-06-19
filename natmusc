@@ -1,0 +1,318 @@
+import { useState } from "react";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
+
+type Exercise = {
+  name: string;
+  sets: number;
+  reps: string;
+  weight?: string;
+  time?: string;
+  completed: boolean;
+};
+
+type DayData = {
+  natation: {
+    title: string;
+    exercises: Exercise[];
+  };
+  musculation: {
+    title: string;
+    exercises: Exercise[];
+  };
+};
+
+const initialData: Record<string, DayData> = {
+  Lundi: {
+    natation: {
+      title: "Natation - Endurance Fondamentale (4000m)",
+      exercises: [
+        { name: "Échauffement", sets: 1, reps: "800m", time: "", completed: false },
+        { name: "8 x 500m crawl", sets: 8, reps: "500m", time: "", completed: false },
+        { name: "4 x 200m dos crawlé", sets: 4, reps: "200m", time: "", completed: false },
+        { name: "Retour au calme", sets: 1, reps: "400m brasse", time: "", completed: false },
+      ],
+    },
+    musculation: {
+      title: "Musculation - Dos/Épaules",
+      exercises: [
+        { name: "Tractions lestées", sets: 4, reps: "8-10", weight: "", completed: false },
+        { name: "Rowing barre", sets: 4, reps: "10-12", weight: "", completed: false },
+        { name: "Tirage horizontal", sets: 4, reps: "12", weight: "", completed: false },
+        { name: "Élévations latérales", sets: 4, reps: "12-15", weight: "", completed: false },
+        { name: "Face pull", sets: 4, reps: "15", weight: "", completed: false },
+        { name: "Shrugs haltères", sets: 4, reps: "12", weight: "", completed: false },
+        { name: "Pull-over", sets: 3, reps: "12", weight: "", completed: false },
+      ],
+    },
+  },
+  Mardi: {
+    natation: {
+      title: "Natation - VO₂ Max (3000m)",
+      exercises: [
+        { name: "Échauffement", sets: 1, reps: "500m mélange", time: "", completed: false },
+        { name: "4 x 25m sprints", sets: 4, reps: "25m", time: "", completed: false },
+        { name: "15 x 100m crawl sprint", sets: 15, reps: "100m", time: "", completed: false },
+        { name: "5 x 200m avec paddles", sets: 5, reps: "200m", time: "", completed: false },
+        { name: "Retour au calme", sets: 1, reps: "300m dos", time: "", completed: false },
+      ],
+    },
+    musculation: {
+      title: "Repos",
+      exercises: [],
+    },
+  },
+  Mercredi: {
+    natation: {
+      title: "Natation - Seuil Lactate (3500m)",
+      exercises: [
+        { name: "Échauffement", sets: 1, reps: "600m crawl", time: "", completed: false },
+        { name: "4 x 50m jambes", sets: 4, reps: "50m", time: "", completed: false },
+        { name: "6 x 400m crawl", sets: 6, reps: "400m", time: "", completed: false },
+        { name: "8 x 100m avec pull buoy", sets: 8, reps: "100m", time: "", completed: false },
+        { name: "Retour au calme", sets: 1, reps: "300m brasse", time: "", completed: false },
+      ],
+    },
+    musculation: {
+      title: "Musculation - Pectoraux/Triceps/Biceps",
+      exercises: [
+        { name: "Développé couché", sets: 4, reps: "8-10", weight: "", completed: false },
+        { name: "Développé incliné haltères", sets: 4, reps: "10-12", weight: "", completed: false },
+        { name: "Écarté couché", sets: 4, reps: "12-15", weight: "", completed: false },
+        { name: "Dips lestés", sets: 4, reps: "8-10", weight: "", completed: false },
+        { name: "Extension triceps poulie", sets: 4, reps: "12", weight: "", completed: false },
+        { name: "Curl biceps barre", sets: 4, reps: "12", weight: "", completed: false },
+        { name: "Curl marteau", sets: 3, reps: "12", weight: "", completed: false },
+      ],
+    },
+  },
+  Jeudi: {
+    natation: {
+      title: "Repos",
+      exercises: [],
+    },
+    musculation: {
+      title: "Musculation - Jambes/Abdos",
+      exercises: [
+        { name: "Squat barre", sets: 4, reps: "6-8", weight: "", completed: false },
+        { name: "Fentes marchées haltères", sets: 4, reps: "10/jambe", weight: "", completed: false },
+        { name: "Leg curl", sets: 4, reps: "12", weight: "", completed: false },
+        { name: "Soulevé de terre jambes tendues", sets: 4, reps: "10", weight: "", completed: false },
+        { name: "Mollets debout", sets: 4, reps: "15-20", weight: "", completed: false },
+        { name: "Gainage planche lestée", sets: 3, reps: "1 min", weight: "", completed: false },
+        { name: "Relevés de jambes suspendu", sets: 3, reps: "12-15", weight: "", completed: false },
+      ],
+    },
+  },
+  Vendredi: {
+    natation: {
+      title: "Natation - Technique (2500m)",
+      exercises: [
+        { name: "Échauffement", sets: 1, reps: "500m nage libre", time: "", completed: false },
+        { name: "4 x 100m un bras", sets: 4, reps: "100m", time: "", completed: false },
+        { name: "4 x 100m jambes", sets: 4, reps: "100m", time: "", completed: false },
+        { name: "200m brasse", sets: 1, reps: "200m", time: "", completed: false },
+        { name: "Retour au calme", sets: 1, reps: "200m dos", time: "", completed: false },
+      ],
+    },
+    musculation: {
+      title: "Repos",
+      exercises: [],
+    },
+  },
+  Samedi: {
+    natation: {
+      title: "Natation - Mixte (3500m)",
+      exercises: [
+        { name: "Échauffement", sets: 1, reps: "500m nage libre", time: "", completed: false },
+        { name: "Pyramide (50m/100m/150m/200m/150m/100m/50m)", sets: 1, reps: "Sprint", time: "", completed: false },
+        { name: "4 x 300m crawl", sets: 4, reps: "300m", time: "", completed: false },
+        { name: "Retour au calme", sets: 1, reps: "300m nage libre", time: "", completed: false },
+      ],
+    },
+    musculation: {
+      title: "Repos",
+      exercises: [],
+    },
+  },
+  Dimanche: {
+    natation: {
+      title: "Repos",
+      exercises: [],
+    },
+    musculation: {
+      title: "Repos",
+      exercises: [],
+    },
+  },
+};
+
+const ExerciseItem = ({
+  exercise,
+  onToggleComplete,
+  onUpdateWeight,
+  onUpdateTime,
+}: {
+  exercise: Exercise;
+  onToggleComplete: () => void;
+  onUpdateWeight: (weight: string) => void;
+  onUpdateTime: (time: string) => void;
+}) => {
+  return (
+    <div className="flex items-center space-x-2 p-2 border rounded-lg mb-2">
+      <Checkbox
+        checked={exercise.completed}
+        onCheckedChange={onToggleComplete}
+        className="w-5 h-5"
+      />
+      <div className="flex-1">
+        <Label className="font-medium">
+          {exercise.name} - {exercise.sets}x{exercise.reps}
+        </Label>
+        <div className="flex space-x-2 mt-1">
+          {exercise.name.includes("m") ? (
+            <Input
+              type="text"
+              placeholder="Temps (ex: 1:45)"
+              value={exercise.time || ""}
+              onChange={(e) => onUpdateTime(e.target.value)}
+              className="w-24 text-sm"
+            />
+          ) : (
+            <Input
+              type="text"
+              placeholder="Poids (kg)"
+              value={exercise.weight || ""}
+              onChange={(e) => onUpdateWeight(e.target.value)}
+              className="w-24 text-sm"
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Session = ({
+  title,
+  exercises,
+  onUpdateExercise,
+}: {
+  title: string;
+  exercises: Exercise[];
+  onUpdateExercise: (index: number, field: keyof Exercise, value: string | boolean) => void;
+}) => {
+  return (
+    <Card className="w-full mb-4">
+      <CardHeader>
+        <CardTitle className="text-lg">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {exercises.length > 0 ? (
+          exercises.map((exercise, index) => (
+            <ExerciseItem
+              key={index}
+              exercise={exercise}
+              onToggleComplete={() =>
+                onUpdateExercise(index, "completed", !exercise.completed)
+              }
+              onUpdateWeight={(weight) =>
+                onUpdateExercise(index, "weight", weight)
+              }
+              onUpdateTime={(time) =>
+                onUpdateExercise(index, "time", time)
+              }
+            />
+          ))
+        ) : (
+          <p className="text-center text-gray-500">Repos</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+const Day = ({
+  day,
+  data,
+  onUpdateData,
+}: {
+  day: string;
+  data: DayData;
+  onUpdateData: (day: string, sessionType: "natation" | "musculation", index: number, field: keyof Exercise, value: string | boolean) => void;
+}) => {
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold text-center mb-4">{day}</h2>
+      <Session
+        title={data.natation.title}
+        exercises={data.natation.exercises}
+        onUpdateExercise={(index, field, value) =>
+          onUpdateData(day, "natation", index, field, value)
+        }
+      />
+      <Session
+        title={data.musculation.title}
+        exercises={data.musculation.exercises}
+        onUpdateExercise={(index, field, value) =>
+          onUpdateData(day, "musculation", index, field, value)
+        }
+      />
+    </div>
+  );
+};
+
+const App = () => {
+  const [data, setData] = useState<Record<string, DayData>>(initialData);
+
+  const handleUpdateData = (
+    day: string,
+    sessionType: "natation" | "musculation",
+    exerciseIndex: number,
+    field: keyof Exercise,
+    value: string | boolean
+  ) => {
+    setData((prev) => {
+      const newData = { ...prev };
+      newData[day][sessionType].exercises[exerciseIndex] = {
+        ...newData[day][sessionType].exercises[exerciseIndex],
+        [field]: value,
+      };
+      return newData;
+    });
+  };
+
+  const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4">
+      <h1 className="text-3xl font-bold text-center mb-8">
+        Programme Sportif - Yazid Bouraoui
+      </h1>
+      <Tabs defaultValue="Lundi" className="mb-8">
+        <TabsList className="grid w-full grid-cols-7">
+          {days.map((day) => (
+            <TabsTrigger key={day} value={day}>
+              {day}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {days.map((day) => (
+          <TabsContent key={day} value={day}>
+            <Day
+              day={day}
+              data={data[day]}
+              onUpdateData={handleUpdateData}
+            />
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  );
+};
+
+export default App;
